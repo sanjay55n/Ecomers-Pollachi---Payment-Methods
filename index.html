@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ecomers Pollachi - Payment Methods</title>
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <style>
+      :root {
+        --primary-color: #2c5530;
+        --secondary-color: #5b8c5a;
+        --accent-color: #f9a826;
+        --light-color: #f8f9fa;
+        --dark-color: #343a40;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background-color: #f5f5f5;
+      }
+
+      .payment-container {
+        max-width: 1000px;
+        margin: 30px auto;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+      }
+
+      .payment-header {
+        background: var(--primary-color);
+        color: white;
+        padding: 20px;
+        text-align: center;
+      }
+
+      .payment-body {
+        padding: 30px;
+      }
+
+      .payment-method {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 15px;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .payment-method:hover {
+        border-color: var(--primary-color);
+        background-color: #f9f9f9;
+      }
+
+      .payment-method.selected {
+        border-color: var(--primary-color);
+        background-color: rgba(44, 85, 48, 0.05);
+      }
+
+      .payment-icon {
+        font-size: 24px;
+        margin-right: 15px;
+        color: var(--primary-color);
+      }
+
+      .payment-details {
+        display: none;
+        margin-top: 20px;
+        padding: 20px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        background-color: #f9f9f9;
+      }
+
+      .payment-details.active {
+        display: block;
+      }
+
+      .form-group {
+        margin-bottom: 15px;
+      }
+
+      .upi-apps {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .upi-app {
+        flex: 1;
+        min-width: 100px;
+        text-align: center;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .upi-app:hover {
+        border-color: var(--primary-color);
+      }
+
+      .upi-app.selected {
+        border-color: var(--primary-color);
+        background-color: rgba(44, 85, 48, 0.05);
+      }
+
+      .card-logos {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .card-logo {
+        height: 30px;
+      }
+
+      .wallet-options {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .wallet-option {
+        flex: 1;
+        min-width: 100px;
+        text-align: center;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .wallet-option:hover {
+        border-color: var(--primary-color);
+      }
+
+      .wallet-option.selected {
+        border-color: var(--primary-color);
+        background-color: rgba(44, 85, 48, 0.05);
+      }
+
+      .net-banking-banks {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 10px;
+        margin-top: 10px;
+        max-height: 200px;
+        overflow-y: auto;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+      }
+
+      .bank-option {
+        padding: 10px;
+        border: 1px solid #eee;
+        border-radius: 5px;
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.3s;
+      }
+
+      .bank-option:hover {
+        border-color: var(--primary-color);
+      }
+
+      .bank-option.selected {
+        border-color: var(--primary-color);
+        background-color: rgba(44, 85, 48, 0.05);
+      }
+
+      .qr-code {
+        text-align: center;
+        margin: 20px 0;
+      }
+
+      .qr-code img {
+        max-width: 200px;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 10px;
+        background: white;
+      }
+
+      .btn-pay {
+        background-color: var(--primary-color);
+        color: white;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 5px;
+        font-size: 16px;
+        font-weight: 600;
+        width: 100%;
+        margin-top: 20px;
+        transition: all 0.3s;
+      }
+
+      .btn-pay:hover {
+        background-color: var(--secondary-color);
+      }
+
+      .order-summary {
+        background-color: #f9f9f9;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+      }
+
+      .security-badge {
+        text-align: center;
+        margin-top: 20px;
+        color: #666;
+        font-size: 14px;
+      }
+
+      .security-badge i {
+        color: green;
+        margin-right: 5px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="payment-container">
+      <div class="payment-header">
+        <h2><i class="fas fa-lock me-2"></i>Secure Payment</h2>
+        <p class="mb-0">Complete your purchase securely</p>
+      </div>
+
+      <div class="payment-body">
+        <div class="row">
+          <div class="col-md-8">
+            <div class="order-summary">
+              <h4>Order Summary</h4>
+              <div class="d-flex justify-content-between">
+                <span>Cold Pressed Coconut Oil (1L)</span>
+                <span>₹450</span>
+              </div>
+              <div class="d-flex justify-content-between">
+                <span>Pollachi Bananas (2kg)</span>
+                <span>₹160</span>
+              </div>
+              <div class="d-flex justify-content-between">
+                <span>Organic Turmeric (500g)</span>
+                <span>₹110</span>
+              </div>
+              <hr />
+              <div class="d-flex justify-content-between">
+                <strong>Total Amount</strong>
+                <strong>₹720</strong>
+              </div>
+            </div>
+
+            <h4 class="mb-3">Select Payment Method</h4>
+
+            <!-- UPI Payment Method -->
+            <div class="payment-method" data-method="upi">
+              <div class="d-flex align-items-center">
+                <div class="payment-icon">
+                  <i class="fas fa-mobile-alt"></i>
+                </div>
+                <div>
+                  <h5 class="mb-1">UPI Payment</h5>
+                  <p class="mb-0">Pay using UPI ID or QR Code</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Payment Method -->
+            <div class="payment-method" data-method="card">
+              <div class="d-flex align-items-center">
+                <div class="payment-icon">
+                  <i class="far fa-credit-card"></i>
+                </div>
+                <div>
+                  <h5 class="mb-1">Credit/Debit Card</h5>
+                  <p class="mb-0">Pay using your card</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Net Banking Method -->
+            <div class="payment-method" data-method="netbanking">
+              <div class="d-flex align-items-center">
+                <div class="payment-icon">
+                  <i class="fas fa-university"></i>
+                </div>
+                <div>
+                  <h5 class="mb-1">Net Banking</h5>
+                  <p class="mb-0">Pay using your bank account</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Wallet Method -->
+            <div class="payment-method" data-method="wallet">
+              <div class="d-flex align-items-center">
+                <div class="payment-icon">
+                  <i class="fas fa-wallet"></i>
+                </div>
+                <div>
+                  <h5 class="mb-1">Wallet</h5>
+                  <p class="mb-0">Pay using digital wallet</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Cash on Delivery -->
+            <div class="payment-method" data-method="cod">
+              <div class="d-flex align-items-center">
+                <div class="payment-icon">
+                  <i class="fas fa-money-bill-wave"></i>
+                </div>
+                <div>
+                  <h5 class="mb-1">Cash on Delivery</h5>
+                  <p class="mb-0">Pay when you receive your order</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- UPI Payment Details -->
+            <div class="payment-details" id="upi-details">
+              <h5>UPI Payment</h5>
+              <div class="form-group">
+                <label for="upi-id">Enter UPI ID</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="upi-id"
+                  placeholder="yourname@upi"
+                />
+              </div>
+              <p class="text-center">- OR -</p>
+              <div class="qr-code">
+                <p>Scan QR Code to pay</p>
+                <img
+                  src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=UPIID:ecomerspollachi@icici&amount=720"
+                  alt="QR Code"
+                />
+                <p class="mt-2">Amount: ₹720</p>
+              </div>
+              <div class="upi-apps">
+                <div class="upi-app" data-app="gpay">
+                  <img
+                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Google_Pay_%28GPay%29_Logo.svg/512px-Google_Pay_%28GPay%29_Logo.svg.png"
+                    alt="Google Pay"
+                    height="30"
+                  />
+                  <div>Google Pay</div>
+                </div>
+                <div class="upi-app" data-app="phonepe">
+                  <img
+                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/PhonePe_Logo.svg/2560px-PhonePe_Logo.svg.png"
+                    alt="PhonePe"
+                    height="30"
+                  />
+                  <div>PhonePe</div>
+                </div>
+                <div class="upi-app" data-app="paytm">
+                  <img
+                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Paytm_Logo.svg/2560px-Paytm_Logo.svg.png"
+                    alt="Paytm"
+                    height="30"
+                  />
+                  <div>Paytm</div>
+                </div>
+                <div class="upi-app" data-app="bhim">
+                  <img
+                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/BHIM_App_logo.svg/1200px-BHIM_App_logo.svg.png"
+                    alt="BHIM"
+                    height="30"
+                  />
+                  <div>BHIM</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Card Payment Details -->
+            <div class="payment-details" id="card-details">
+              <h5>Card Payment</h5>
+              <div class="form-group">
+                <label for="card-number">Card Number</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="card-number"
+                  placeholder="1234 5678 9012 3456"
+                />
+              </div>
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="expiry-date">Expiry Date</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="expiry-date"
+                      placeholder="MM/YY"
+                    />
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label for="cvv">CVV</label>
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="cvv"
+                      placeholder="123"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="cardholder-name">Cardholder Name</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="cardholder-name"
+                  placeholder="John Doe"
+                />
+              </div>
+              <div class="card-logos">
+                <img
+                  src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5e/Visa_Inc._logo.svg/800px-Visa_Inc._logo.svg.png"
+                  alt="Visa"
+                  class="card-logo"
+                />
+                <img
+                  src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Mastercard-logo.svg/1280px-Mastercard-logo.svg.png"
+                  alt="Mastercard"
+                  class="card-logo"
+                />
+                <img
+                  src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/RuPay.svg/1200px-RuPay.svg.png"
+                  alt="RuPay"
+                  class="card-logo"
+                />
+                <img
+                  src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/fa/American_Express_logo_%282018%29.svg/1200px-American_Express_logo_%282018%29.svg.png"
+                  alt="Amex"
+                  class="card-logo"
+                />
+              </div>
+            </div>
+
+            <!-- Net Banking Details -->
+            <div class="payment-details" id="netbanking-details">
+              <h5>Net Banking</h5>
+              <p>Select your bank</p>
+              <div class="net-banking-banks">
+                <div class="bank-option" data-bank="sbi">
+                  <img
+                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/SBI-logo.svg/1200px-SBI-logo.svg.png"
+                    alt="SBI"
+                    height="30"
+                  />
+                  <div>State Bank of India</div>
+                </div>
+                <div class="bank-option" data-bank="hdfc">
+                  <img
+                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/HDFC_Bank_Logo.svg/1200px-HDFC_Bank_Logo.svg.png"
+                    alt="HDFC"
+                    height="30"
+                  />
+                  <div>HDFC Bank</div>
+                </div>
+                <div class="bank-option" data-bank="icici">
+                  <img
+                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/12/Icici_bank_logo.svg/1200px-Icici_bank_logo.svg.png"
+                    alt="ICICI"
+                    height="30"
+                  />
+                  <div>ICICI Bank</div>
+                </div>
+                <div class="bank-option" data-bank="axis">
+                  <img
+                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Axis_Bank_logo.svg/1200px-Axis_Bank_logo.svg.png"
+                    alt="Axis"
+                    height="30"
+                  />
+                  <div>Axis Bank</div>
+                </div>
+                <div class="bank-option" data-bank="pnb">
+                  <img
+                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Punjab_National_Bank_logo.svg/1200px-Punjab_National_Bank_logo.svg.png"
+                    alt="PNB"
+                    height="30"
+                  />
+                  <div>Punjab National Bank</div>
+                </div>
+                <div class="bank-option" data-bank="bob">
+                  <img
+                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Bank_of_Baroda_Logo.svg/1200px-Bank_of_Baroda_Logo.svg.png"
+                    alt="BOB"
+                    height="30"
+                  />
+                  <div>Bank of Baroda</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Wallet Details -->
+            <div class="payment-details" id="wallet-details">
+              <h5>Digital Wallet</h5>
+              <p>Select your wallet</p>
+              <div class="wallet-options">
+                <div class="wallet-option" data-wallet="paytm">
+                  <img
+                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Paytm_Logo.svg/2560px-Paytm_Logo.svg.png"
+                    alt="Paytm"
+                    height="30"
+                  />
+                  <div>Paytm</div>
+                </div>
+                <div class="wallet-option" data-wallet="phonepe">
+                  <img
+                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/PhonePe_Logo.svg/2560px-PhonePe_Logo.svg.png"
+                    alt="PhonePe"
+                    height="30"
+                  />
+                  <div>PhonePe</div>
+                </div>
+                <div class="wallet-option" data-wallet="amazonpay">
+                  <img
+                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Amazon_Pay_logo.svg/1200px-Amazon_Pay_logo.svg.png"
+                    alt="Amazon Pay"
+                    height="30"
+                  />
+                  <div>Amazon Pay</div>
+                </div>
+                <div class="wallet-option" data-wallet="mobikwik">
+                  <img
+                    src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Mobikwik_logo.svg/1200px-Mobikwik_logo.svg.png"
+                    alt="MobiKwik"
+                    height="30"
+                  />
+                  <div>MobiKwik</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- COD Details -->
+            <div class="payment-details" id="cod-details">
+              <h5>Cash on Delivery</h5>
+              <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                You will pay ₹720 in cash when you receive your order.
+              </div>
+              <p>Please keep exact change ready for the delivery executive.</p>
+              <p>Delivery charges: ₹40 (included in total)</p>
+            </div>
+
+            <button class="btn btn-pay" id="pay-button">
+              <i class="fas fa-lock me-2"></i>Pay Now ₹720
+            </button>
+
+            <div class="security-badge">
+              <i class="fas fa-shield-alt"></i> Your payment is secured with
+              256-bit SSL encryption
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="order-summary">
+              <h4>Order Details</h4>
+              <div class="d-flex justify-content-between mb-2">
+                <span>Products</span>
+                <span>₹720</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span>Delivery</span>
+                <span>₹40</span>
+              </div>
+              <div class="d-flex justify-content-between mb-2">
+                <span>Taxes</span>
+                <span>₹0</span>
+              </div>
+              <hr />
+              <div class="d-flex justify-content-between">
+                <strong>Total</strong>
+                <strong>₹720</strong>
+              </div>
+            </div>
+
+            <div class="order-summary">
+              <h4>Delivery Address</h4>
+              <p>
+                <strong>John Doe</strong><br />
+                123 Main Street<br />
+                Pollachi, Tamil Nadu 642001<br />
+                Phone: +91 98765 43210
+              </p>
+              <a href="#" class="btn btn-outline-primary btn-sm"
+                >Change Address</a
+              >
+            </div>
+
+            <div class="order-summary">
+              <h4>Need Help?</h4>
+              <p>
+                <i class="fas fa-phone me-2"></i> +91 98765 43210<br />
+                <i class="fas fa-envelope me-2"></i> support@ecomerspollachi.com
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        const paymentMethods = document.querySelectorAll(".payment-method");
+        const paymentDetails = document.querySelectorAll(".payment-details");
+        const upiApps = document.querySelectorAll(".upi-app");
+        const walletOptions = document.querySelectorAll(".wallet-option");
+        const bankOptions = document.querySelectorAll(".bank-option");
+        const payButton = document.getElementById("pay-button");
+
+        // Initialize with UPI selected
+        selectPaymentMethod("upi");
+
+        // Payment method selection
+        paymentMethods.forEach((method) => {
+          method.addEventListener("click", function () {
+            const methodType = this.getAttribute("data-method");
+            selectPaymentMethod(methodType);
+          });
+        });
+
+        // UPI app selection
+        upiApps.forEach((app) => {
+          app.addEventListener("click", function () {
+            upiApps.forEach((a) => a.classList.remove("selected"));
+            this.classList.add("selected");
+          });
+        });
+
+        // Wallet selection
+        walletOptions.forEach((wallet) => {
+          wallet.addEventListener("click", function () {
+            walletOptions.forEach((w) => w.classList.remove("selected"));
+            this.classList.add("selected");
+          });
+        });
+
+        // Bank selection
+        bankOptions.forEach((bank) => {
+          bank.addEventListener("click", function () {
+            bankOptions.forEach((b) => b.classList.remove("selected"));
+            this.classList.add("selected");
+          });
+        });
+
+        // Pay button click
+        payButton.addEventListener("click", function () {
+          const selectedMethod = document
+            .querySelector(".payment-method.selected")
+            .getAttribute("data-method");
+
+          // In a real application, you would process the payment here
+          alert(
+            `Payment of ₹720 initiated via ${getMethodName(
+              selectedMethod
+            )}. This is a demo - no actual payment will be processed.`
+          );
+
+          // Simulate payment processing
+          this.innerHTML =
+            '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+          this.disabled = true;
+
+          setTimeout(() => {
+            alert("Payment successful! Thank you for your order.");
+            this.innerHTML =
+              '<i class="fas fa-check me-2"></i>Payment Successful';
+          }, 2000);
+        });
+
+        function selectPaymentMethod(methodType) {
+          // Remove selected class from all methods
+          paymentMethods.forEach((method) => {
+            method.classList.remove("selected");
+          });
+
+          // Hide all payment details
+          paymentDetails.forEach((detail) => {
+            detail.classList.remove("active");
+          });
+
+          // Add selected class to clicked method
+          document
+            .querySelector(`.payment-method[data-method="${methodType}"]`)
+            .classList.add("selected");
+
+          // Show corresponding payment details
+          document
+            .getElementById(`${methodType}-details`)
+            .classList.add("active");
+
+          // Update pay button text for COD
+          if (methodType === "cod") {
+            payButton.innerHTML =
+              '<i class="fas fa-shopping-bag me-2"></i>Confirm Order';
+          } else {
+            payButton.innerHTML =
+              '<i class="fas fa-lock me-2"></i>Pay Now ₹720';
+          }
+        }
+
+        function getMethodName(methodType) {
+          const methodNames = {
+            upi: "UPI",
+            card: "Credit/Debit Card",
+            netbanking: "Net Banking",
+            wallet: "Digital Wallet",
+            cod: "Cash on Delivery",
+          };
+
+          return methodNames[methodType] || "Unknown Method";
+        }
+      });
+    </script>
+  </body>
+</html>

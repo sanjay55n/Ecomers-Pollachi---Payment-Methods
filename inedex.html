@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ecomers Pollachi - Payment Methods</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- QR Code Library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #e78311;
+            --secondary-color: #d418c4;
+            --accent-color: #5df505;
+            --light-color: #141412;
+            --dark-color: #0a7bec;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+        }
+        
+        .payment-container {
+            max-width: 1000px;
+            margin: 30px auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .payment-header {
+            background: var(--primary-color);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .payment-body {
+            padding: 30px;
+        }
+        
+        .payment-method {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .payment-method:hover {
+            border-color: var(--primary-color);
+            background-color: #f9f9f9;
+        }
+        
+        .payment-method.selected {
+            border-color: var(--primary-color);
+            background-color: rgba(44, 85, 48, 0.05);
+        }
+        
+        .payment-icon {
+            font-size: 24px;
+            margin-right: 15px;
+            color: var(--primary-color);
+        }
+        
+        .payment-details {
+            display: none;
+            margin-top: 20px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #f9f9f9;
+        }
+        
+        .payment-details.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .upi-apps {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .upi-app {
+            flex: 1;
+            min-width: 100px;
+            text-align: center;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upi-app:hover {
+            border-color: var(--primary-color);
+        }
+        
+        .upi-app.selected {
+            border-color: var(--primary-color);
+            background-color: rgba(44, 85, 48, 0.05);
+        }
+        
+        .card-logos {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .card-logo {
+            height: 30px;
+        }
+        
+        .wallet-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .wallet-option {
+            flex: 1;
+            min-width: 100px;
+            text-align: center;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .wallet-option:hover {
+            border-color: var(--primary-color);
+        }
+        
+        .wallet-option.selected {
+            border-color: var(--primary-color);
+            background-color: rgba(44, 85, 48, 0.05);
+        }
+        
+        .net-banking-banks {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .bank-option {
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: 5px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .bank-option:hover {
+            border-color: var(--primary-color);
+        }
+        
+        .bank-option.selected {
+            border-color: var(--primary-color);
+            background-color: rgba(44, 85, 48, 0.05);
+        }
+        
+        .qr-code {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .qr-code canvas {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+            background: white;
+        }
+        
+        .btn-pay {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 20px;
+            transition: all 0.3s;
+        }
+        
+        .btn-pay:hover {
+            background-color: var(--secondary-color);
+        }
+        
+        .btn-pay:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        
+        .order-summary {
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .security-badge {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .security-badge i {
+            color: green;
+            margin-right: 5px;
+        }
+        
+        .error-message {
+            color: #dc3545;
+            font-size: 0.875rem;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .is-invalid {
+            border-color: #dc3545 !important;
+        }
+        
+        .payment-icon-img {
+            height: 30px;
+            margin-bottom: 5px;
+        }
+        
+        .payment-success {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .payment-success i {
+            font-size: 4rem;
+            color: #28a745;
+            margin-bottom: 20px;
+        }
+        
+        .upi-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn-upi {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--primary-color);
+            background: white;
+            color: var(--primary-color);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-upi:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .upi-instructions {
+            background: #e7f3ff;
+            border-left: 4px solid #0066cc;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="payment-container">
+        <div class="payment-header">
+            <h2><i class="fas fa-lock me-2"></i>Secure Payment</h2>
+            <p class="mb-0">Complete your purchase securely</p>
+        </div>
+        
+        <div class="payment-body">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="order-summary">
+                        <h4>Order Summary</h4>
+                        <div class="d-flex justify-content-between">
+                            <span>Cold Pressed Coconut Oil (1L)</span>
+                            <span>₹450</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Pollachi Bananas (2kg)</span>
+                            <span>₹160</span>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <span>Organic Turmeric (500g)</span>
+                            <span>₹110</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <strong>Total Amount</strong>
+                            <strong>₹720</strong>
+                        </div>
+                    </div>
+                    
+                    <h4 class="mb-3">Select Payment Method</h4>
+                    
+                    <!-- UPI Payment Method -->
+                    <div class="payment-method" data-method="upi">
+                        <div class="d-flex align-items-center">
+                            <div class="payment-icon">
+                                <i class="fas fa-mobile-alt"></i>
+                            </div>
+                            <div>
+                                <h5 class="mb-1">UPI Payment</h5>
+                                <p class="mb-0">Pay using UPI ID or QR Code</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Card Payment Method -->
+                    <div class="payment-method" data-method="card">
+                        <div class="d-flex align-items-center">
+                            <div class="payment-icon">
+                                <i class="far fa-credit-card"></i>
+                            </div>
+                            <div>
+                                <h5 class="mb-1">Credit/Debit Card</h5>
+                                <p class="mb-0">Pay using your card</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Net Banking Method -->
+                    <div class="payment-method" data-method="netbanking">
+                        <div class="d-flex align-items-center">
+                            <div class="payment-icon">
+                                <i class="fas fa-university"></i>
+                            </div>
+                            <div>
+                                <h5 class="mb-1">Net Banking</h5>
+                                <p class="mb-0">Pay using your bank account</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Wallet Method -->
+                    <div class="payment-method" data-method="wallet">
+                        <div class="d-flex align-items-center">
+                            <div class="payment-icon">
+                                <i class="fas fa-wallet"></i>
+                            </div>
+                            <div>
+                                <h5 class="mb-1">Wallet</h5>
+                                <p class="mb-0">Pay using digital wallet</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Cash on Delivery -->
+                    <div class="payment-method" data-method="cod">
+                        <div class="d-flex align-items-center">
+                            <div class="payment-icon">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                            <div>
+                                <h5 class="mb-1">Cash on Delivery</h5>
+                                <p class="mb-0">Pay when you receive your order</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- UPI Payment Details -->
+                    <div class="payment-details" id="upi-details">
+                        <h5>UPI Payment</h5>
+                        <div class="form-group">
+                            <label for="upi-id">Enter UPI ID</label>
+                            <input type="text" class="form-control" id="upi-id" placeholder="yourname@upi">
+                            <div class="error-message" id="upi-id-error">Please enter a valid UPI ID (e.g. name@upi)</div>
+                        </div>
+                        
+                        <div class="upi-actions">
+                            <button class="btn-upi" id="verify-upi">
+                                <i class="fas fa-check-circle me-2"></i>Verify UPI ID
+                            </button>
+                            <button class="btn-upi" id="pay-with-upi">
+                                <i class="fas fa-paper-plane me-2"></i>Pay with UPI
+                            </button>
+                        </div>
+                        
+                        <p class="text-center mt-3">- OR -</p>
+                        
+                        <div class="qr-code">
+                            <p><strong>Scan QR Code to Pay</strong></p>
+                            <div id="qrcode"></div>
+                            <p class="mt-2">Amount: ₹720</p>
+                            <div class="upi-instructions">
+                                <h6><i class="fas fa-info-circle me-2"></i>How to pay with QR:</h6>
+                                <ol class="mb-0 small">
+                                    <li>Open your UPI app (Google Pay, PhonePe, Paytm, etc.)</li>
+                                    <li>Tap on 'Scan QR Code'</li>
+                                    <li>Point your camera at this QR code</li>
+                                    <li>Confirm the payment of ₹720</li>
+                                </ol>
+                            </div>
+                        </div>
+                        
+                        <div class="upi-apps">
+                            <div class="upi-app" data-app="gpay">
+                                <i class="fab fa-google payment-icon-img" style="color: #4285F4;"></i>
+                                <div>Google Pay</div>
+                            </div>
+                            <div class="upi-app" data-app="phonepe">
+                                <i class="fas fa-mobile-alt payment-icon-img" style="color: #5F259F;"></i>
+                                <div>PhonePe</div>
+                            </div>
+                            <div class="upi-app" data-app="paytm">
+                                <i class="fas fa-wallet payment-icon-img" style="color: #002E6E;"></i>
+                                <div>Paytm</div>
+                            </div>
+                            <div class="upi-app" data-app="bhim">
+                                <i class="fas fa-university payment-icon-img" style="color: #0D47A1;"></i>
+                                <div>BHIM</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Card Payment Details -->
+                    <div class="payment-details" id="card-details">
+                        <h5>Card Payment</h5>
+                        <div class="form-group">
+                            <label for="card-number">Card Number</label>
+                            <input type="text" class="form-control" id="card-number" placeholder="1234 5678 9012 3456" maxlength="19">
+                            <div class="error-message" id="card-number-error">Please enter a valid 16-digit card number</div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="expiry-date">Expiry Date</label>
+                                    <input type="text" class="form-control" id="expiry-date" placeholder="MM/YY" maxlength="5">
+                                    <div class="error-message" id="expiry-date-error">Please enter a valid expiry date (MM/YY)</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="cvv">CVV</label>
+                                    <input type="text" class="form-control" id="cvv" placeholder="123" maxlength="4">
+                                    <div class="error-message" id="cvv-error">Please enter a valid CVV (3 or 4 digits)</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="cardholder-name">Cardholder Name</label>
+                            <input type="text" class="form-control" id="cardholder-name" placeholder="John Doe">
+                            <div class="error-message" id="cardholder-name-error">Please enter cardholder name</div>
+                        </div>
+                        <div class="card-logos">
+                            <i class="fab fa-cc-visa fa-2x" style="color: #1a1f71;"></i>
+                            <i class="fab fa-cc-mastercard fa-2x" style="color: #eb001b;"></i>
+                            <i class="fas fa-credit-card fa-2x" style="color: #6c6c6c;"></i>
+                            <i class="fab fa-cc-amex fa-2x" style="color: #016fd0;"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Net Banking Details -->
+                    <div class="payment-details" id="netbanking-details">
+                        <h5>Net Banking</h5>
+                        <p>Select your bank</p>
+                        <div class="net-banking-banks">
+                            <div class="bank-option" data-bank="sbi">
+                                <i class="fas fa-university fa-2x mb-2" style="color: #2a5caa;"></i>
+                                <div>State Bank of India</div>
+                            </div>
+                            <div class="bank-option" data-bank="hdfc">
+                                <i class="fas fa-university fa-2x mb-2" style="color: #004c8e;"></i>
+                                <div>HDFC Bank</div>
+                            </div>
+                            <div class="bank-option" data-bank="icici">
+                                <i class="fas fa-university fa-2x mb-2" style="color: #a12e5b;"></i>
+                                <div>ICICI Bank</div>
+                            </div>
+                            <div class="bank-option" data-bank="axis">
+                                <i class="fas fa-university fa-2x mb-2" style="color: #911c78;"></i>
+                                <div>Axis Bank</div>
+                            </div>
+                            <div class="bank-option" data-bank="pnb">
+                                <i class="fas fa-university fa-2x mb-2" style="color: #861414;"></i>
+                                <div>Punjab National Bank</div>
+                            </div>
+                            <div class="bank-option" data-bank="bob">
+                                <i class="fas fa-university fa-2x mb-2" style="color: #e32119;"></i>
+                                <div>Bank of Baroda</div>
+                            </div>
+                        </div>
+                        <div class="error-message" id="bank-error">Please select a bank</div>
+                    </div>
+                    
+                    <!-- Wallet Details -->
+                    <div class="payment-details" id="wallet-details">
+                        <h5>Digital Wallet</h5>
+                        <p>Select your wallet</p>
+                        <div class="wallet-options">
+                            <div class="wallet-option" data-wallet="paytm">
+                                <i class="fas fa-wallet fa-2x mb-2" style="color: #002E6E;"></i>
+                                <div>Paytm</div>
+                            </div>
+                            <div class="wallet-option" data-wallet="phonepe">
+                                <i class="fas fa-mobile-alt fa-2x mb-2" style="color: #5F259F;"></i>
+                                <div>PhonePe</div>
+                            </div>
+                            <div class="wallet-option" data-wallet="amazonpay">
+                                <i class="fab fa-amazon-pay fa-2x mb-2" style="color: #ff9900;"></i>
+                                <div>Amazon Pay</div>
+                            </div>
+                            <div class="wallet-option" data-wallet="mobikwik">
+                                <i class="fas fa-mobile fa-2x mb-2" style="color: #e41e26;"></i>
+                                <div>MobiKwik</div>
+                            </div>
+                        </div>
+                        <div class="error-message" id="wallet-error">Please select a wallet</div>
+                    </div>
+                    
+                    <!-- COD Details -->
+                    <div class="payment-details" id="cod-details">
+                        <h5>Cash on Delivery</h5>
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            You will pay ₹720 in cash when you receive your order.
+                        </div>
+                        <p>Please keep exact change ready for the delivery executive.</p>
+                        <p>Delivery charges: ₹40 (included in total)</p>
+                    </div>
+                    
+                    <button class="btn btn-pay" id="pay-button">
+                        <i class="fas fa-lock me-2"></i>Pay Now ₹720
+                    </button>
+                    
+                    <div class="security-badge">
+                        <i class="fas fa-shield-alt"></i> Your payment is secured with 256-bit SSL encryption
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="order-summary">
+                        <h4>Order Details</h4>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Products</span>
+                            <span>₹720</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Delivery</span>
+                            <span>₹40</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Taxes</span>
+                            <span>₹0</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between">
+                            <strong>Total</strong>
+                            <strong>₹720</strong>
+                        </div>
+                    </div>
+                    
+                    <div class="order-summary">
+                        <h4>Delivery Address</h4>
+                        <p>
+                            <strong>John Doe</strong><br>
+                            123 Main Street<br>
+                            Pollachi, Tamil Nadu 642001<br>
+                            Phone: +91 98765 43210
+                        </p>
+                        <a href="#" class="btn btn-outline-primary btn-sm">Change Address</a>
+                    </div>
+                    
+                    <div class="order-summary">
+                        <h4>Need Help?</h4>
+                        <p>
+                            <i class="fas fa-phone me-2"></i> +91 98765 43210<br>
+                            <i class="fas fa-envelope me-2"></i> support@ecomerspollachi.com
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const paymentMethods = document.querySelectorAll('.payment-method');
+            const paymentDetails = document.querySelectorAll('.payment-details');
+            const upiApps = document.querySelectorAll('.upi-app');
+            const walletOptions = document.querySelectorAll('.wallet-option');
+            const bankOptions = document.querySelectorAll('.bank-option');
+            const payButton = document.getElementById('pay-button');
+            const verifyUpiButton = document.getElementById('verify-upi');
+            const payWithUpiButton = document.getElementById('pay-with-upi');
+            
+            // Form inputs
+            const upiIdInput = document.getElementById('upi-id');
+            const cardNumberInput = document.getElementById('card-number');
+            const expiryDateInput = document.getElementById('expiry-date');
+            const cvvInput = document.getElementById('cvv');
+            const cardholderNameInput = document.getElementById('cardholder-name');
+            
+            // Error messages
+            const upiIdError = document.getElementById('upi-id-error');
+            const cardNumberError = document.getElementById('card-number-error');
+            const expiryDateError = document.getElementById('expiry-date-error');
+            const cvvError = document.getElementById('cvv-error');
+            const cardholderNameError = document.getElementById('cardholder-name-error');
+            const bankError = document.getElementById('bank-error');
+            const walletError = document.getElementById('wallet-error');
+            
+            // Initialize with UPI selected
+            selectPaymentMethod('upi');
+            
+            // Generate QR Code
+            generateQRCode();
+            
+            // Payment method selection
+            paymentMethods.forEach(method => {
+                method.addEventListener('click', function() {
+                    const methodType = this.getAttribute('data-method');
+                    selectPaymentMethod(methodType);
+                    clearAllErrors();
+                });
+            });
+            
+            // UPI app selection
+            upiApps.forEach(app => {
+                app.addEventListener('click', function() {
+                    upiApps.forEach(a => a.classList.remove('selected'));
+                    this.classList.add('selected');
+                    clearError(upiIdError);
+                });
+            });
+            
+            // Wallet selection
+            walletOptions.forEach(wallet => {
+                wallet.addEventListener('click', function() {
+                    walletOptions.forEach(w => w.classList.remove('selected'));
+                    this.classList.add('selected');
+                    clearError(walletError);
+                });
+            });
+            
+            // Bank selection
+            bankOptions.forEach(bank => {
+                bank.addEventListener('click', function() {
+                    bankOptions.forEach(b => b.classList.remove('selected'));
+                    this.classList.add('selected');
+                    clearError(bankError);
+                });
+            });
+            
+            // Input validation
+            upiIdInput.addEventListener('input', function() {
+                validateUpiId();
+            });
+            
+            cardNumberInput.addEventListener('input', function() {
+                formatCardNumber();
+                validateCardNumber();
+            });
+            
+            expiryDateInput.addEventListener('input', function() {
+                formatExpiryDate();
+                validateExpiryDate();
+            });
+            
+            cvvInput.addEventListener('input', function() {
+                validateCVV();
+            });
+            
+            cardholderNameInput.addEventListener('input', function() {
+                validateCardholderName();
+            });
+            
+            // UPI Actions
+            verifyUpiButton.addEventListener('click', function() {
+                if (validateUpiId()) {
+                    alert('UPI ID verified successfully!');
+                }
+            });
+            
+            payWithUpiButton.addEventListener('click', function() {
+                if (validateUpiId()) {
+                    processUpiPayment();
+                }
+            });
+            
+            // Pay button click
+            payButton.addEventListener('click', function() {
+                const selectedMethod = document.querySelector('.payment-method.selected').getAttribute('data-method');
+                
+                if (!validatePaymentMethod(selectedMethod)) {
+                    return;
+                }
+                
+                processPayment(selectedMethod);
+            });
+            
+            function selectPaymentMethod(methodType) {
+                // Remove selected class from all methods
+                paymentMethods.forEach(method => {
+                    method.classList.remove('selected');
+                });
+                
+                // Hide all payment details
+                paymentDetails.forEach(detail => {
+                    detail.classList.remove('active');
+                });
+                
+                // Add selected class to clicked method
+                document.querySelector(`.payment-method[data-method="${methodType}"]`).classList.add('selected');
+                
+                // Show corresponding payment details
+                document.getElementById(`${methodType}-details`).classList.add('active');
+                
+                // Update pay button text for COD
+                if (methodType === 'cod') {
+                    payButton.innerHTML = '<i class="fas fa-shopping-bag me-2"></i>Confirm Order';
+                } else {
+                    payButton.innerHTML = '<i class="fas fa-lock me-2"></i>Pay Now ₹720';
+                }
+            }
+            
+            function generateQRCode() {
+                const upiString = `upi://pay?pa=ecomerspollachi@icici&pn=Ecomers%20Pollachi&am=720&cu=INR&tn=Order%20Payment`;
+                
+                QRCode.toCanvas(document.getElementById('qrcode'), upiString, {
+                    width: 200,
+                    margin: 1,
+                    color: {
+                        dark: '#2c5530',
+                        light: '#ffffff'
+                    }
+                }, function(error) {
+                    if (error) {
+                        console.error('QR Code generation failed:', error);
+                        document.getElementById('qrcode').innerHTML = 
+                            '<div style="width:200px;height:200px;background:#f5f5f5;display:flex;align-items:center;justify-content:center;border:1px solid #ddd;border-radius:8px;">' +
+                            '<span style="color:#666;">QR Code</span></div>';
+                    }
+                });
+            }
+            
+            function getMethodName(methodType) {
+                const methodNames = {
+                    'upi': 'UPI',
+                    'card': 'Credit/Debit Card',
+                    'netbanking': 'Net Banking',
+                    'wallet': 'Digital Wallet',
+                    'cod': 'Cash on Delivery'
+                };
+                
+                return methodNames[methodType] || 'Unknown Method';
+            }
+            
+            function validatePaymentMethod(methodType) {
+                clearAllErrors();
+                
+                switch(methodType) {
+                    case 'upi':
+                        return validateUpiPayment();
+                    case 'card':
+                        return validateCardPayment();
+                    case 'netbanking':
+                        return validateNetBankingPayment();
+                    case 'wallet':
+                        return validateWalletPayment();
+                    case 'cod':
+                        return true; // No validation needed for COD
+                    default:
+                        return false;
+                }
+            }
+            
+            function validateUpiPayment() {
+                let isValid = true;
+                
+                // Check if UPI ID is provided and valid
+                if (!validateUpiId()) {
+                    isValid = false;
+                }
+                
+                return isValid;
+            }
+            
+            function validateCardPayment() {
+                let isValid = true;
+                
+                if (!validateCardNumber()) {
+                    isValid = false;
+                }
+                
+                if (!validateExpiryDate()) {
+                    isValid = false;
+                }
+                
+                if (!validateCVV()) {
+                    isValid = false;
+                }
+                
+                if (!validateCardholderName()) {
+                    isValid = false;
+                }
+                
+                return isValid;
+            }
+            
+            function validateNetBankingPayment() {
+                const selectedBank = document.querySelector('.bank-option.selected');
+                
+                if (!selectedBank) {
+                    showError(bankError, 'Please select a bank');
+                    return false;
+                }
+                
+                return true;
+            }
+            
+            function validateWalletPayment() {
+                const selectedWallet = document.querySelector('.wallet-option.selected');
+                
+                if (!selectedWallet) {
+                    showError(walletError, 'Please select a wallet');
+                    return false;
+                }
+                
+                return true;
+            }
+            
+            function validateUpiId() {
+                const upiId = upiIdInput.value.trim();
+                const upiRegex = /^[a-zA-Z0-9.\-_]{2,49}@[a-zA-Z]{2,}$/;
+                
+                if (!upiId) {
+                    showError(upiIdError, 'Please enter your UPI ID');
+                    upiIdInput.classList.add('is-invalid');
+                    return false;
+                }
+                
+                if (!upiRegex.test(upiId)) {
+                    showError(upiIdError, 'Please enter a valid UPI ID (e.g. name@upi)');
+                    upiIdInput.classList.add('is-invalid');
+                    return false;
+                }
+                
+                clearError(upiIdError);
+                upiIdInput.classList.remove('is-invalid');
+                return true;
+            }
+            
+            function validateCardNumber() {
+                const cardNumber = cardNumberInput.value.replace(/\s/g, '');
+                const cardRegex = /^[0-9]{16}$/;
+                
+                if (!cardNumber) {
+                    showError(cardNumberError, 'Please enter your card number');
+                    cardNumberInput.classList.add('is-invalid');
+                    return false;
+                }
+                
+                if (!cardRegex.test(cardNumber)) {
+                    showError(cardNumberError, 'Please enter a valid 16-digit card number');
+                    cardNumberInput.classList.add('is-invalid');
+                    return false;
+                }
+                
+                clearError(cardNumberError);
+                cardNumberInput.classList.remove('is-invalid');
+                return true;
+            }
+            
+            function validateExpiryDate() {
+                const expiryDate = expiryDateInput.value;
+                const expiryRegex = /^(0[1-9]|1[0-2])\/([0-9]{2})$/;
+                
+                if (!expiryDate) {
+                    showError(expiryDateError, 'Please enter expiry date');
+                    expiryDateInput.classList.add('is-invalid');
+                    return false;
+                }
+                
+                if (!expiryRegex.test(expiryDate)) {
+                    showError(expiryDateError, 'Please enter a valid expiry date (MM/YY)');
+                    expiryDateInput.classList.add('is-invalid');
+                    return false;
+                }
+                
+                // Check if card is expired
+                const [month, year] = expiryDate.split('/');
+                const currentYear = new Date().getFullYear() % 100;
+                const currentMonth = new Date().getMonth() + 1;
+                
+                if (parseInt(year) < currentYear || 
+                    (parseInt(year) === currentYear && parseInt(month) < currentMonth)) {
+                    showError(expiryDateError, 'Card has expired');
+                    expiryDateInput.classList.add('is-invalid');
+                    return false;
+                }
+                
+                clearError(expiryDateError);
+                expiryDateInput.classList.remove('is-invalid');
+                return true;
+            }
+            
+            function validateCVV() {
+                const cvv = cvvInput.value;
+                const cvvRegex = /^[0-9]{3,4}$/;
+                
+                if (!cvv) {
+                    showError(cvvError, 'Please enter CVV');
+                    cvvInput.classList.add('is-invalid');
+                    return false;
+                }
+                
+                if (!cvvRegex.test(cvv)) {
+                    showError(cvvError, 'Please enter a valid CVV (3 or 4 digits)');
+                    cvvInput.classList.add('is-invalid');
+                    return false;
+                }
+                
+                clearError(cvvError);
+                cvvInput.classList.remove('is-invalid');
+                return true;
+            }
+            
+            function validateCardholderName() {
+                const cardholderName = cardholderNameInput.value.trim();
+                
+                if (!cardholderName) {
+                    showError(cardholderNameError, 'Please enter cardholder name');
+                    cardholderNameInput.classList.add('is-invalid');
+                    return false;
+                }
+                
+                clearError(cardholderNameError);
+                cardholderNameInput.classList.remove('is-invalid');
+                return true;
+            }
+            
+            function formatCardNumber() {
+                let value = cardNumberInput.value.replace(/\s/g, '');
+                if (value.length > 16) value = value.substring(0, 16);
+                
+                let formattedValue = '';
+                for (let i = 0; i < value.length; i++) {
+                    if (i > 0 && i % 4 === 0) {
+                        formattedValue += ' ';
+                    }
+                    formattedValue += value[i];
+                }
+                
+                cardNumberInput.value = formattedValue;
+            }
+            
+            function formatExpiryDate() {
+                let value = expiryDateInput.value.replace(/\D/g, '');
+                if (value.length > 4) value = value.substring(0, 4);
+                
+                if (value.length >= 2) {
+                    value = value.substring(0, 2) + '/' + value.substring(2);
+                }
+                
+                expiryDateInput.value = value;
+            }
+            
+            function showError(errorElement, message) {
+                errorElement.textContent = message;
+                errorElement.style.display = 'block';
+            }
+            
+            function clearError(errorElement) {
+                errorElement.style.display = 'none';
+            }
+            
+            function clearAllErrors() {
+                const errorMessages = document.querySelectorAll('.error-message');
+                errorMessages.forEach(error => {
+                    error.style.display = 'none';
+                });
+                
+                const invalidInputs = document.querySelectorAll('.is-invalid');
+                invalidInputs.forEach(input => {
+                    input.classList.remove('is-invalid');
+                });
+            }
+            
+            function processPayment(methodType) {
+                // In a real application, you would process the payment here
+                alert(`Payment of ₹720 initiated via ${getMethodName(methodType)}. This is a demo - no actual payment will be processed.`);
+                
+                // Simulate payment processing
+                payButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processing...';
+                payButton.disabled = true;
+                
+                setTimeout(() => {
+                    showPaymentSuccess();
+                }, 2000);
+            }
+            
+            function processUpiPayment() {
+                const upiId = upiIdInput.value.trim();
+                alert(`Payment request sent to ${upiId}. Please check your UPI app to complete the payment.`);
+                
+                // Simulate UPI payment processing
+                payButton.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Waiting for UPI Confirmation...';
+                payButton.disabled = true;
+                
+                setTimeout(() => {
+                    showPaymentSuccess();
+                }, 3000);
+            }
+            
+            function showPaymentSuccess() {
+                const paymentBody = document.querySelector('.payment-body');
+                paymentBody.innerHTML = `
+                    <div class="payment-success">
+                        <i class="fas fa-check-circle"></i>
+                        <h3>Payment Successful!</h3>
+                        <p>Thank you for your order. Your payment of ₹720 has been processed successfully.</p>
+                        <p>Order ID: ECP${Date.now().toString().substring(7)}</p>
+                        <p>You will receive a confirmation email shortly.</p>
+                        <a href="/" class="btn btn-primary mt-3">Continue Shopping</a>
+                    </div>
+                `;
+            }
+        });
+    </script>
+</body>
+</html>
